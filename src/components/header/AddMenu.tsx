@@ -22,7 +22,7 @@ export default function AddMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
+      <DropdownMenuTrigger>
         <button
           className={cn(
             "inline-flex h-9 items-center gap-1.5 rounded-xl bg-teal-700 px-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800",

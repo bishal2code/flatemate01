@@ -58,7 +58,7 @@ export default function BrowsePage() {
   const requestStatusMap = new Map<string, ContactRequestStatus>();
   for (const request of requestsState.data ?? []) {
     if (request.requester_id === currentUser?.id) {
-      requestStatus.set(request.target_id, request.status);
+      requestStatusMap.set(request.target_id, request.status);
     }
   }
 

@@ -35,18 +35,18 @@ const DEMO_USERS: DemoUser[] = [
 ];
 
 export function UserSwitcher() {
-  const { currentUser, setCurrentUser } = useUser();
+  const { currentUser, setCurrentUserId } = useUser();
 
   const changeUser = (userId: string) => {
     if (userId === "none") {
       localStorage.removeItem("demo_user_id");
-      setCurrentUser(undefined);
+      setCurrentUserId(undefined);
       window.dispatchEvent(new Event("demo-user-changed"));
     } else {
       const demo = DEMO_USERS.find((u) => u.id === userId);
       if (demo) {
         localStorage.setItem("demo_user_id", demo.id);
-        setCurrentUser(demo);
+        setCurrentUserId(demo);
         window.dispatchEvent(new Event("demo-user-changed"));
       }
     }
@@ -57,10 +57,10 @@ export function UserSwitcher() {
     const handler = () => {
       const stored = localStorage.getItem("demo_user_id");
       if (!stored) {
-        setCurrentUser(undefined);
+        setCurrentUserId(undefined);
       } else {
         const demo = DEMO_USERS.find((u) => u.id === stored);
-        setCurrentUser(demo);
+        setCurrentUserId(demo);
       }
     };
     window.addEventListener("demo-user-changed", handler);
