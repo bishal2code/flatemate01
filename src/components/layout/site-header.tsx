@@ -19,9 +19,7 @@ const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard" },
 ];
 
-export const dynamic = "force-dynamic";
-
-export function SiteHeader() {
+function SiteHeaderInner() {
   const pathname = usePathname();
   const { users, currentUser, seeker, owner, loading, isNoDemoUser, setCurrentUserId } = useUser();
   const pendingCount = usePendingCount();
@@ -41,8 +39,7 @@ export function SiteHeader() {
       : null;
 
   return (
-    <Suspense fallback={null}>
-      <header className="sticky top-0 z-30 h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-6 lg:gap-8">
             <Link href="/" className="flex shrink-0 items-center gap-2.5">
@@ -96,6 +93,17 @@ export function SiteHeader() {
           </div>
         </div>
       </header>
+  );
+}
+
+export function SiteHeader() {
+  return (
+    <Suspense
+      fallback={
+        <header className="sticky top-0 z-30 h-16 border-b border-slate-200/80 bg-white/95 backdrop-blur-md" />
+      }
+    >
+      <SiteHeaderInner />
     </Suspense>
   );
 }

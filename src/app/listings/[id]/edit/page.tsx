@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { Suspense } from "react";
 import { Home, RefreshCw } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { ListingForm } from "@/components/forms/listing-form";
@@ -97,7 +98,9 @@ function EditListingContent() {
 export default function EditListingPage() {
   return (
     <RequireDemoUser>
-      <EditListingContent />
+      <Suspense fallback={null}>
+        <EditListingContent />
+      </Suspense>
     </RequireDemoUser>
   );
 }
