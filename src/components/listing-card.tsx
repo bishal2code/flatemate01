@@ -20,7 +20,7 @@ export function ListingCard({
   requestStatus?: ContactRequestStatus | null;
   isOwner?: boolean;
 }) {
-  const ownerName = listing.owner?.name ?? "RoomFinder";
+  const ownerName = listing.owner?.name ?? "Flatmate";
   const contactLabel = isOwner
     ? "Your listing"
     : requestStatus === "accepted"

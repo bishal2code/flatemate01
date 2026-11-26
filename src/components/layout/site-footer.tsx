@@ -7,10 +7,10 @@ export function SiteFooter() {
         <div>
           <div className="flex items-center gap-2.5">
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-teal-700 font-heading text-xs font-bold text-white">
-              R
+              F
             </span>
             <span className="font-heading text-sm font-semibold text-slate-900">
-              RoomFinder
+              Flatmate
             </span>
           </div>
           <p className="mt-2 max-w-md text-xs leading-relaxed text-slate-500">

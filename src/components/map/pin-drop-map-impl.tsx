@@ -2,6 +2,7 @@
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import { cn } from "cn";
 import { POKHARA_CENTER } from "@/lib/constants";
@@ -33,12 +34,21 @@ function ClickHandler({
   return null;
 }
 
+let nextPinMapId = 0;
+
 export function PinDropMapImpl({
   latitude,
   longitude,
   onChange,
   className,
 }: PinDropMapProps) {
+  const [mapKey, setMapKey] = useState<number | null>(null);
+
+  useEffect(() => {
+    setMapKey(++nextPinMapId);
+    return () => setMapKey(null);
+  }, []);
+
   const position: [number, number] | null =
     latitude != null && longitude != null ? [latitude, longitude] : null;
 
@@ -49,31 +59,34 @@ export function PinDropMapImpl({
         className
       )}
     >
-      <MapContainer
-        center={position ?? [POKHARA_CENTER.lat, POKHARA_CENTER.lng]}
-        zoom={13}
-        scrollWheelZoom={false}
-        className="h-full w-full"
-      >
-        <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        />
-        <ClickHandler onChange={onChange} />
-        {position ? (
-          <Marker
-            position={position}
-            icon={pin}
-            draggable
-            eventHandlers={{
-              dragend(event) {
-                const next = event.target.getLatLng();
-                onChange(next.lat, next.lng);
-              },
-            }}
+      {mapKey !== null ? (
+        <MapContainer
+          key={mapKey}
+          center={position ?? [POKHARA_CENTER.lat, POKHARA_CENTER.lng]}
+          zoom={13}
+          scrollWheelZoom={false}
+          className="h-full w-full"
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
-        ) : null}
-      </MapContainer>
+          <ClickHandler onChange={onChange} />
+          {position ? (
+            <Marker
+              position={position}
+              icon={pin}
+              draggable
+              eventHandlers={{
+                dragend(event) {
+                  const next = event.target.getLatLng();
+                  onChange(next.lat, next.lng);
+                },
+              }}
+            />
+          ) : null}
+        </MapContainer>
+      ) : null}
       <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded-lg border border-slate-200/80 bg-white/95 px-2.5 py-1 text-[11px] font-medium text-slate-600 shadow-sm backdrop-blur-sm">
         Click the map to drop a pin
       </div>

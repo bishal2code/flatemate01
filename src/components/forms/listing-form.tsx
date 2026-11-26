@@ -287,7 +287,7 @@ export function ListingForm({
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Optional. Without photos, RoomFinder shows a clean Pokhara
+          Optional. Without photos, Flatmate shows a clean Pokhara
           architectural illustration.
         </p>
         <div className="mt-4">

@@ -21,7 +21,7 @@ export function FlatmateCard({
   requestStatus?: ContactRequestStatus | null;
   isOwner?: boolean;
 }) {
-  const name = profile.owner?.name ?? "RoomFinder member";
+  const name = profile.owner?.name ?? "Flatmate member";
   const tags = visibleTags(profile.tags);
   const shownTags = tags.slice(0, 4);
   const extraTags = tags.length - shownTags.length;

@@ -25,7 +25,7 @@ const code = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RoomFinder — Rooms & Flatmates in Pokhara",
+  title: "Flatmate — Rooms & Flatmates in Pokhara",
   description:
     "Discover verified rooms, flats, and compatible flatmates across Pokhara. Contact details stay private until a request is accepted.",
 };

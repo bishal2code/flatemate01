@@ -43,8 +43,8 @@ function SiteHeaderInner() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-6 lg:gap-8">
             <Link href="/" className="flex shrink-0 items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-teal-700 font-heading text-sm font-bold text-white">R</span>
-              <span className="font-heading text-[17px] font-semibold tracking-tight text-slate-900">RoomFinder</span>
+              <span className="grid h-8 w-8 place-items-center rounded-xl bg-teal-700 font-heading text-sm font-bold text-white">F</span>
+              <span className="font-heading text-[17px] font-semibold tracking-tight text-slate-900">Flatmate</span>
             </Link>
             <nav className="hidden h-16 items-center gap-6 md:flex" aria-label="Main">
               {NAV_ITEMS.map((item) => {

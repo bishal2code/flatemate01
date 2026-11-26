@@ -63,6 +63,8 @@ function MapFocus({
   return null;
 }
 
+let nextMapId = 0;
+
 export function LeafletMap({
   listings,
   activeId,
@@ -76,6 +78,12 @@ export function LeafletMap({
     (listing) => listing.latitude != null && listing.longitude != null
   );
   const [active, setActive] = useState<string | null>(activeId ?? null);
+  const [mapKey, setMapKey] = useState<number | null>(null);
+
+  useEffect(() => {
+    setMapKey(++nextMapId);
+    return () => setMapKey(null);
+  }, []);
 
   useEffect(() => {
     if (activeId !== undefined) setActive(activeId);
@@ -96,12 +104,14 @@ export function LeafletMap({
 
   return (
     <div className={cn("relative overflow-hidden rounded-2xl border border-slate-200/90", className)}>
-      <MapContainer
-        center={initialCenter}
-        zoom={initialZoom}
-        scrollWheelZoom={false}
-        className="h-full w-full"
-      >
+      {mapKey !== null ? (
+        <MapContainer
+          key={mapKey}
+          center={initialCenter}
+          zoom={initialZoom}
+          scrollWheelZoom={false}
+          className="h-full w-full"
+        >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -140,7 +150,8 @@ export function LeafletMap({
             </Marker>
           );
         })}
-      </MapContainer>
+        </MapContainer>
+      ) : null}
 
       {showPreview && activeListing ? (
         <div className="absolute bottom-4 right-4 z-[1000] w-[min(20rem,calc(100%-2rem))] overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-lg backdrop-blur-md">

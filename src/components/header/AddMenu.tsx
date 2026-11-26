@@ -22,29 +22,23 @@ export default function AddMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>
-        <button
-          className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-xl bg-teal-700 px-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800",
-          )}
-        >
-          <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">Add</span>
-          <ChevronDown className="h-3 w-3" />
-        </button>
+      <DropdownMenuTrigger
+        className={cn(
+          "inline-flex h-9 items-center gap-1.5 rounded-xl bg-teal-700 px-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-800",
+        )}
+      >
+        <Plus className="h-4 w-4" />
+        <span className="hidden sm:inline">Add</span>
+        <ChevronDown className="h-3 w-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg">
-        <DropdownMenuItem>
-          <Link href="/listings/new" className="flex flex-col p-2 hover:bg-slate-50">
-            <span className="font-medium text-slate-900">{listingLabel}</span>
-            <span className="text-xs text-slate-500">{listingSubtext}</span>
-          </Link>
+        <DropdownMenuItem render={<Link href="/listings/new" className="flex flex-col items-start p-2" />}>
+          <span className="font-medium text-slate-900">{listingLabel}</span>
+          <span className="text-xs text-slate-500">{listingSubtext}</span>
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <Link href="/flatmates/new" className="flex flex-col p-2 hover:bg-slate-50">
-            <span className="font-medium text-slate-900">{flatmateLabel}</span>
-            <span className="text-xs text-slate-500">{flatmateSubtext}</span>
-          </Link>
+        <DropdownMenuItem render={<Link href="/flatmates/new" className="flex flex-col items-start p-2" />}>
+          <span className="font-medium text-slate-900">{flatmateLabel}</span>
+          <span className="text-xs text-slate-500">{flatmateSubtext}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

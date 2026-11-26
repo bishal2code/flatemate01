@@ -369,7 +369,7 @@ export function ContactPanel({
           <Lock className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
           <p className="text-[11px] leading-relaxed text-slate-500">
             Phone and email stay hidden until a contact request is accepted.
-            RoomFinder never shows them on public cards.
+            Flatmate never shows them on public cards.
           </p>
         </div>
       </div>
