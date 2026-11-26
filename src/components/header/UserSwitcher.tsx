@@ -2,6 +2,9 @@
 
 import { useEffect } from "react";
 import { useUser } from "@/components/providers/user-provider";
+import { DEMO_USER_NONE } from "@/lib/constants";
+
+
 import type { DemoUser } from "@/lib/types";
 
 const DEMO_USERS: DemoUser[] = [
@@ -46,7 +49,7 @@ export function UserSwitcher() {
       const demo = DEMO_USERS.find((u) => u.id === userId);
       if (demo) {
         localStorage.setItem("demo_user_id", demo.id);
-        setCurrentUserId(demo);
+        setCurrentUserId(demo.id);
         window.dispatchEvent(new Event("demo-user-changed"));
       }
     }
@@ -60,7 +63,7 @@ export function UserSwitcher() {
         setCurrentUserId(undefined);
       } else {
         const demo = DEMO_USERS.find((u) => u.id === stored);
-        setCurrentUserId(demo);
+        setCurrentUserId(demo.id);
       }
     };
     window.addEventListener("demo-user-changed", handler);

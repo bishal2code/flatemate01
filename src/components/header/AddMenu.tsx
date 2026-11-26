@@ -34,13 +34,13 @@ export default function AddMenu() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg">
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem>
           <Link href="/listings/new" className="flex flex-col p-2 hover:bg-slate-50">
             <span className="font-medium text-slate-900">{listingLabel}</span>
             <span className="text-xs text-slate-500">{listingSubtext}</span>
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild>
+        <DropdownMenuItem>
           <Link href="/flatmates/new" className="flex flex-col p-2 hover:bg-slate-50">
             <span className="font-medium text-slate-900">{flatmateLabel}</span>
             <span className="text-xs text-slate-500">{flatmateSubtext}</span>

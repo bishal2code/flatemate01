@@ -41,7 +41,8 @@ import {
 } from "@/lib/format";
 import { useAsyncData } from "@/lib/use-async-data";
 
-export default function ListingDetailPage() {
+export const dynamic = "force-dynamic";
+
   const params = useParams<{ id: string }>();
   const id = typeof params.id === "string" ? params.id : (params.id?.[0] ?? "");
   const router = useRouter();

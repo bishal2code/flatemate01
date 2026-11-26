@@ -183,9 +183,9 @@ export function ContactPanel({
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!check.allowed) {
-      toast.error(check.reason);
-      return;
-    }
+        toast.error((check as any).reason);
+        return;
+      }
 
     setSubmitting(true);
     try {
@@ -355,7 +355,7 @@ export function ContactPanel({
                 </Button>
                 {!check.allowed ? (
                   <p className="text-[11px] leading-relaxed text-rose-600">
-                    {check.reason}
+                    {(check as any).reason}
                   </p>
                 ) : null}
               </form>

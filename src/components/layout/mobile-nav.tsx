@@ -13,6 +13,8 @@ const ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
 ];
 
+export const dynamic = "force-dynamic";
+
 export function MobileNav() {
   const pathname = usePathname();
   const pendingCount = usePendingCount();
