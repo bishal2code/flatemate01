@@ -6,9 +6,12 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-teal-700 font-heading text-xs font-bold text-white">
-              F
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.png"
+              alt="Flatmate logo"
+              className="h-7 w-7 rounded-lg object-contain"
+            />
             <span className="font-heading text-sm font-semibold text-slate-900">
               Flatmate
             </span>

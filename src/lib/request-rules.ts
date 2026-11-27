@@ -1,4 +1,8 @@
-import type { ContactRequest, DemoUser } from "@/lib/types";
+import type {
+  ContactRequest,
+  ContactRequestTargetType,
+  DemoUser,
+} from "@/lib/types";
 
 export type RequestCheck =
   | { allowed: true }
@@ -18,11 +22,13 @@ export function canSendContactRequest({
   currentUser,
   targetOwnerId,
   targetId,
+  targetType = "listing",
   existingRequests,
 }: {
   currentUser: DemoUser;
   targetOwnerId: string;
   targetId: string;
+  targetType?: ContactRequestTargetType;
   existingRequests: ExistingRequest[];
 }): RequestCheck {
   if (currentUser.id === targetOwnerId) {
@@ -32,7 +38,7 @@ export function canSendContactRequest({
     };
   }
 
-  if (currentUser.role === "owner") {
+  if (targetType === "listing" && currentUser.role === "owner") {
     return {
       allowed: false,
       reason: "Owners cannot send contact requests.",

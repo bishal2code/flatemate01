@@ -28,6 +28,9 @@ export const metadata: Metadata = {
   title: "Flatmate — Rooms & Flatmates in Pokhara",
   description:
     "Discover verified rooms, flats, and compatible flatmates across Pokhara. Contact details stay private until a request is accepted.",
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

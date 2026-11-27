@@ -77,6 +77,18 @@ describe("canSendContactRequest", () => {
     });
   });
 
+  it("allows owners to send stay requests on flatmate profiles", () => {
+    expect(
+      canSendContactRequest({
+        currentUser: owner,
+        targetOwnerId: "someone-else",
+        targetId: "flatmate-1",
+        targetType: "flatmate",
+        existingRequests: [],
+      })
+    ).toEqual({ allowed: true });
+  });
+
   it("blocks a second pending request for the same post", () => {
     expect(
       canSendContactRequest({

@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
+  Check,
   CheckCircle2,
   Clock3,
   Lock,
   Mail,
   Phone,
   ShieldCheck,
+  X,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -19,9 +21,17 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { REQUESTS_CHANGED_EVENT } from "@/lib/constants";
-import { sendContactRequest, fetchContactRequestsForUser } from "@/lib/data";
+import {
+  fetchContactRequestsForUser,
+  respondToContactRequest,
+  sendContactRequest,
+} from "@/lib/data";
 import { formatDate, roleLabel } from "@/lib/format";
-import { canSendContactRequest, canViewContactDetails } from "@/lib/request-rules";
+import {
+  canRespondToRequest,
+  canSendContactRequest,
+  canViewContactDetails,
+} from "@/lib/request-rules";
 import type { ContactRequestWithDetails, DemoUser } from "@/lib/types";
 import { useAsyncData } from "@/lib/use-async-data";
 
@@ -72,11 +82,9 @@ export function ContactPanel({
   onChanged,
 }: ContactPanelProps) {
   const { currentUser, seeker, setCurrentUserId, loading: userLoading } = useUser();
-  if (!currentUser || !owner) {
-    return null; // safety guard for null values
-  }
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [respondingId, setRespondingId] = useState<string | null>(null);
 
   const { data, loading, reload } = useAsyncData<ContactRequestWithDetails[]>(
     async () => {
@@ -157,12 +165,15 @@ export function ContactPanel({
       (request.requester_id === currentUser.id ||
         request.owner_id === currentUser.id)
   );
-  const incomingPending = requests.filter(
-    (request) =>
-      request.owner_id === currentUser.id && request.status === "pending"
+  const incomingRequests = requests
+    .filter((request) => request.owner_id === currentUser.id)
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const incomingPending = incomingRequests.filter(
+    (request) => request.status === "pending"
   );
   const isAuthor = currentUser.id === owner.id;
-  const isOwnerRole = currentUser.role === "owner";
+  const isBlockedOwnerRole =
+    targetType === "listing" && currentUser.role === "owner";
   const unlocked =
     accepted != null &&
     canViewContactDetails({ request: accepted, viewerId: currentUser.id });
@@ -177,20 +188,23 @@ export function ContactPanel({
     currentUser,
     targetOwnerId: owner.id,
     targetId,
+    targetType,
     existingRequests: sentRequests,
   });
+  const checkReason = "reason" in check ? check.reason : null;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!currentUser || !owner) return;
     if (!check.allowed) {
-        toast.error((check as any).reason);
-        return;
-      }
+      toast.error(checkReason ?? "You cannot send a contact request.");
+      return;
+    }
 
     setSubmitting(true);
     try {
       await sendContactRequest({
-        requester_id: currentUser!.id,
+        requester_id: currentUser.id,
         owner_id: owner.id,
         target_type: targetType,
         target_id: targetId,
@@ -207,6 +221,30 @@ export function ContactPanel({
       );
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleRespond(
+    requestId: string,
+    status: "accepted" | "rejected"
+  ) {
+    setRespondingId(requestId);
+    try {
+      await respondToContactRequest(requestId, status);
+      toast.success(
+        status === "accepted" ? "Contact request accepted" : "Contact request rejected"
+      );
+      reload();
+      onChanged?.();
+      window.dispatchEvent(new Event(REQUESTS_CHANGED_EVENT));
+    } catch (respondError) {
+      toast.error(
+        respondError instanceof Error
+          ? respondError.message
+          : "Could not update the request."
+      );
+    } finally {
+      setRespondingId(null);
     }
   }
 
@@ -249,17 +287,115 @@ export function ContactPanel({
                 href={`mailto:${owner.email}`}
               />
             </div>
+            {incomingRequests.length > 0 ? (
+              <div className="space-y-2.5 pt-1">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Requests ({incomingRequests.length})
+                  </p>
+                  <Link
+                    href="/dashboard"
+                    className="text-xs font-medium text-teal-700 hover:underline"
+                  >
+                    Dashboard
+                  </Link>
+                </div>
+                <ul className="space-y-2.5">
+                  {incomingRequests.map((request) => {
+                    const canRespond = canRespondToRequest({
+                      request,
+                      viewerId: currentUser.id,
+                    });
+                    const showRequesterContact = canViewContactDetails({
+                      request,
+                      viewerId: currentUser.id,
+                    });
+                    const isBusy = respondingId === request.id;
+
+                    return (
+                      <li
+                        key={request.id}
+                        className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-semibold text-slate-900">
+                              {request.requester?.name ?? "User"}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {formatDate(request.created_at)}
+                            </p>
+                          </div>
+                          <StatusBadge kind={request.status} />
+                        </div>
+
+                        {request.message ? (
+                          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                            “{request.message}”
+                          </p>
+                        ) : null}
+
+                        {showRequesterContact && request.requester ? (
+                          <div className="mt-2 space-y-1 border-t border-slate-200/80 pt-2">
+                            <ContactRow
+                              icon={Phone}
+                              label="Phone"
+                              value={request.requester.phone}
+                              href={
+                                request.requester.phone
+                                  ? `tel:${request.requester.phone}`
+                                  : undefined
+                              }
+                            />
+                            <ContactRow
+                              icon={Mail}
+                              label="Email"
+                              value={request.requester.email}
+                              href={`mailto:${request.requester.email}`}
+                            />
+                          </div>
+                        ) : null}
+
+                        {canRespond ? (
+                          <div className="mt-2.5 flex flex-wrap gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={isBusy}
+                              onClick={() => handleRespond(request.id, "accepted")}
+                              className="h-7 rounded-lg bg-teal-700 px-2.5 text-xs text-white hover:bg-teal-800"
+                            >
+                              <Check className="h-3 w-3" />
+                              Accept
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={isBusy}
+                              onClick={() => handleRespond(request.id, "rejected")}
+                              className="h-7 rounded-lg px-2.5 text-xs"
+                            >
+                              <X className="h-3 w-3" />
+                              Reject
+                            </Button>
+                          </div>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                No contact requests received for this post yet.
+              </p>
+            )}
             {incomingPending.length > 0 ? (
-              <Link
-                href="/dashboard"
-                className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800 hover:bg-amber-100/70"
-              >
-                <span>
-                  {incomingPending.length} pending request
-                  {incomingPending.length === 1 ? "" : "s"}
-                </span>
-                <span>Review in Dashboard</span>
-              </Link>
+              <p className="text-[11px] text-amber-700">
+                {incomingPending.length} pending request
+                {incomingPending.length === 1 ? "" : "s"} awaiting your response.
+              </p>
             ) : null}
           </div>
         ) : unlocked && counterpart ? (
@@ -286,7 +422,7 @@ export function ContactPanel({
               />
             </div>
           </div>
-        ) : isOwnerRole ? (
+        ) : isBlockedOwnerRole ? (
           <div className="space-y-3">
             <div className="flex items-center gap-2 text-sm font-medium text-slate-800">
               <Lock className="h-4 w-4 text-slate-500" />
@@ -294,8 +430,18 @@ export function ContactPanel({
             </div>
             <p className="text-xs leading-relaxed text-slate-500">
               House owners publish listings and respond to incoming requests.
-              Switch to the seeker account to contact a poster.
+              Switch to a seeker account to contact a poster.
             </p>
+            {seeker ? (
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-xl"
+                onClick={() => setCurrentUserId(seeker.id)}
+              >
+                Switch to {seeker.name}
+              </Button>
+            ) : null}
           </div>
         ) : latestSent?.status === "pending" ? (
           <div className="space-y-3">
@@ -351,11 +497,15 @@ export function ContactPanel({
                   disabled={submitting || !check.allowed}
                   className="h-10 w-full rounded-xl bg-teal-700 hover:bg-teal-800"
                 >
-                  {submitting ? "Sending…" : "Send Contact Request"}
+                  {submitting
+                    ? "Sending…"
+                    : targetType === "flatmate"
+                      ? "Send Stay Request"
+                      : "Send Contact Request"}
                 </Button>
-                {!check.allowed ? (
+                {checkReason ? (
                   <p className="text-[11px] leading-relaxed text-rose-600">
-                    {(check as any).reason}
+                    {checkReason}
                   </p>
                 ) : null}
               </form>
